@@ -1355,7 +1355,7 @@ function renderShoes(app) {
 
 /* ---------- vue Indicateur « Allures » : courbe allure ↔ FC, zones et repères (Garmin, Campus Coach, chronos, calculs) ----------
    Repères figés au 18/11/2026 : à mettre à jour après un nouveau RP ou un nouveau seuil Garmin. Les allures Campus (seuil 30, seuil 60, sweet spot, tempo,
-   AS10, AS21) se mettent à jour seules : relues sur les séances mises sur la montre (DASH_DATA.allures, voir AL_RP après AL). */
+   AS5, AS10, AS21) se mettent à jour seules : relues sur les séances mises sur la montre (DASH_DATA.allures, voir AL_RP après AL). */
 const AL = {
   maj: '2026-11-18', vma: 18.5, fcmax: 160, fcr: 50,
   // FC en effort continu selon l'allure (min/km) : sorties et courses de 2026 (EF, tempo, semi, 10 km, 5 km, 1500 m)
@@ -1383,8 +1383,8 @@ const AL = {
 const SRC_COL = { Garmin: '#4FA3FF', Campus: '#FFB347', Course: '#FC5200', Calcul: '#BDBDBD' };
 const fmtS = s => Math.floor(s / 60) + '\'' + String(Math.round(s % 60)).padStart(2, '0');
 // allures Campus relues sur la dernière séance de la montre qui les contient (ignorées si plus anciennes que les repères figés) :
-// remplacent la valeur figée ; 10 km et semi = fourchette entre le RP (figé ici) et l'allure Campus. Date des repères avancée
-const AL_RP = { 'Allure 10 km': [228, 'AS10', 'RP 38\'03 (3\'48)'], 'Allure semi': [244, 'AS21', 'RP 1h25\'53 à 4\'04'] };
+// remplacent la valeur figée ; 5 km, 10 km et semi = fourchette entre le RP (figé ici) et l'allure Campus. Date des repères avancée
+const AL_RP = { 'Allure 5 km': [221, 'AS5', 'RP 18\'25 (3\'41)'], 'Allure 10 km': [228, 'AS10', 'RP 38\'03 (3\'48)'], 'Allure semi': [244, 'AS21', 'RP 1h25\'53 à 4\'04'] };
 for (const r of AL.rep) {
   const c = (window.DASH_DATA.allures || {})[r[0]], rp = AL_RP[r[0]];
   if (!c || c.d < '2026-11-18' || !(rp || r[3] === 'Campus')) continue;
