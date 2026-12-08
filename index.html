@@ -1134,7 +1134,7 @@ function repsH(id) {
   const du = s => s < 60 ? `${s}"` : `${Math.floor(s / 60)}'${s % 60 ? String(s % 60).padStart(2, '0') : ''}`;
   const top4 = (x, yt, b, h) => { const r = Math.min(5, b / 2, h); return `M${f(x)},${f(yt + h)}V${f(yt + r)}Q${f(x)},${f(yt)} ${f(x + r)},${f(yt)}H${f(x + b - r)}Q${f(x + b)},${f(yt)} ${f(x + b)},${f(yt + r)}V${f(yt + h)}Z`; };
   let s = `<defs><linearGradient id="rg-rep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#FC5200"/></linearGradient><linearGradient id="rg-ld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE0A3"/><stop offset="1" stop-color="#FFB347"/></linearGradient></defs>`;
-  let ly = -99; [3, 4, 5, 6, 7].map(m => 60 / m).filter(v => v < mx && v > mx * .3).forEach(v => { if (y(v) - ly < 20) return; ly = y(v); s += `<line x1="0" x2="${W - 34}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - 30}" y="${f(y(v) + 4)}" fill="var(--fg3)" font-size="10">${pc(v)}</text>`; });
+  let ly = -99; [3, 4, 5, 6, 7].map(m => 60 / m).filter(v => v < mx && v > mx * .3).forEach(v => { if (y(v) - ly < 28) return; ly = y(v); s += `<line x1="0" x2="${W - 34}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - 30}" y="${f(y(v) + 4)}" fill="var(--fg3)" font-size="10">${pc(v)}</text>`; });
   const F = R.map(r => r.fc).filter(Boolean), f0 = Math.min(...F) - 4, f1 = Math.max(...F) + 4, yf = v => top + ph + 22 + fh - (v - f0) / (f1 - f0) * fh, pts = [];
   let x = 0;
   R.forEach(r => { const b = w.shift(), yt = y(r.gap), cx = x + b / 2, info = `${RT[r.t][0]} · ${du(r.dur)} · ${pc(r.gap)}/km${r.fc ? ' · FC ' + r.fc : ''}`;
