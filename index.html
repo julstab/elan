@@ -1127,7 +1127,7 @@ const RT = { rep: ['Répétition', 'Répétitions'], ld: ['Ligne droite', 'Ligne
 const RTF = { rep: 'url(#rg-rep)', ld: 'url(#rg-ld)', rec: '#5B5B63', ech: '#3F3F47', ret: '#3F3F47' }, RTL = { rep: 'linear-gradient(#FFB347,#FC5200)', ld: 'linear-gradient(#FFE0A3,#FFB347)', rec: '#5B5B63', ech: '#3F3F47' };
 function repsH(id) {
   const R = (D.reps || {})[id]; if (!R || R.length < 2 || !R[0].t) return '';
-  const sm = innerWidth < 600, W = sm ? 360 : 600, top = R.some((r, i) => r.t === "rep" && r.dur / T * W < 30) ? 38 : 26, ph = sm ? 130 : 150, gap = sm ? 2 : 3, fh = 34, H = top + ph + 22 + fh + 6, T = sum(R.map(r => r.dur));
+  const sm = innerWidth < 600, W = sm ? 360 : 600, top = R.some(r => r.t === "rep" && r.dur / sum(R.map(q => q.dur)) * W < 30) ? 38 : 26, ph = sm ? 130 : 150, gap = sm ? 2 : 3, fh = 34, H = top + ph + 22 + fh + 6, T = sum(R.map(r => r.dur));
   let w = R.map(r => Math.max(4, r.dur / T * (W - 34 - gap * R.length))); const k = (W - 34 - gap * R.length) / sum(w); w = w.map(x => x * k);
   const mx = Math.max(...R.map(r => r.gap)) * 1.04, y = v => top + ph * (1 - v / mx), f = n => n.toFixed(1);
   const pc = v => { const s = Math.round(3600 / v); return `${Math.floor(s / 60)}'${String(s % 60).padStart(2, '0')}`; };
