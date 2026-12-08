@@ -1127,7 +1127,7 @@ const RT = { rep: ['Répétition', 'Répétitions'], ld: ['Ligne droite', 'Ligne
 const RTF = { rep: 'url(#rg-rep)', ld: 'url(#rg-ld)', rec: '#5B5B63', ech: '#3F3F47', ret: '#3F3F47' }, RTL = { rep: 'linear-gradient(#FFB347,#FC5200)', ld: 'linear-gradient(#FFE0A3,#FFB347)', rec: '#5B5B63', ech: '#3F3F47' };
 function repsH(id) {
   const R = (D.reps || {})[id]; if (!R || R.length < 2 || !R[0].t) return '';
-  const sm = innerWidth < 600, W = sm ? 360 : 600, top = R.some(r => r.t === "rep" && r.dur / sum(R.map(q => q.dur)) * W < 30) ? 38 : 26, ph = sm ? 130 : 150, gap = sm ? 2 : 3, fh = 34, H = top + ph + 22 + fh + 6, T = sum(R.map(r => r.dur));
+  const sm = innerWidth < 600, W = sm ? 360 : 600, top = R.some(r => r.t === "rep" && r.dur / sum(R.map(q => q.dur)) * W < 30) ? 38 : 26, ph = sm ? 130 : 150, gap = sm ? 2 : 3, fh = 34, H = top + ph + 34 + fh + 8, T = sum(R.map(r => r.dur));
   let w = R.map(r => Math.max(4, r.dur / T * (W - 34 - gap * R.length))); const k = (W - 34 - gap * R.length) / sum(w); w = w.map(x => x * k);
   const mx = Math.max(...R.map(r => r.gap)) * 1.04, y = v => top + ph * (1 - v / mx), f = n => n.toFixed(1);
   const pc = v => { const s = Math.round(3600 / v); return `${Math.floor(s / 60)}'${String(s % 60).padStart(2, '0')}`; };
@@ -1135,7 +1135,7 @@ function repsH(id) {
   const top4 = (x, yt, b, h) => { const r = Math.min(5, b / 2, h); return `M${f(x)},${f(yt + h)}V${f(yt + r)}Q${f(x)},${f(yt)} ${f(x + r)},${f(yt)}H${f(x + b - r)}Q${f(x + b)},${f(yt)} ${f(x + b)},${f(yt + r)}V${f(yt + h)}Z`; };
   let s = `<defs><linearGradient id="rg-rep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#FC5200"/></linearGradient><linearGradient id="rg-ld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE0A3"/><stop offset="1" stop-color="#FFB347"/></linearGradient></defs>`;
   let ly = -99; [3, 4, 5, 6, 7].map(m => 60 / m).filter(v => v < mx && v > mx * .3).forEach(v => { if (y(v) - ly < 28) return; ly = y(v); s += `<line x1="0" x2="${W - 34}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - 30}" y="${f(y(v) + 4)}" fill="var(--fg3)" font-size="10">${pc(v)}</text>`; });
-  const F = R.map(r => r.fc).filter(Boolean), f0 = Math.min(...F) - 4, f1 = Math.max(...F) + 4, yf = v => top + ph + 22 + fh - (v - f0) / (f1 - f0) * fh, pts = [];
+  const F = R.map(r => r.fc).filter(Boolean), f0 = Math.min(...F) - 4, f1 = Math.max(...F) + 4, yf = v => top + ph + 34 + fh - (v - f0) / (f1 - f0) * fh, pts = [];
   let x = 0;
   R.forEach(r => { const b = w.shift(), yt = y(r.gap), cx = x + b / 2, info = `${RT[r.t][0]} · ${du(r.dur)} · ${pc(r.gap)}/km${r.fc ? ' · FC ' + r.fc : ''}`;
     s += `<g data-i="${info.replace(/"/g, '&quot;')}" style="cursor:pointer"><title>${esc(info)}</title><rect x="${f(x - gap / 2)}" y="0" width="${f(b + gap)}" height="${H}" fill="transparent"/><path d="${top4(x, yt, b, top + ph - yt)}" fill="${RTF[r.t]}"/></g>`;
@@ -1144,9 +1144,9 @@ function repsH(id) {
     if (b >= 24) s += `<text x="${f(cx)}" y="${top + ph + 15}" text-anchor="middle" fill="var(--fg3)" font-size="10.5">${du(r.dur)}</text>`;
     if (r.fc) pts.push([cx, yf(r.fc), r]); x += b + gap; });
   s += `<line x1="0" x2="${W - 34}" y1="${top + ph}" y2="${top + ph}" stroke="var(--line)"/>`;
-  if (pts.length > 1) { s += `<text x="${W - 30}" y="${f(top + ph + 22 + fh / 2 + 4)}" fill="#FF6B8B" font-size="10">FC</text><polyline fill="none" stroke="#FF6B8B" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`;
+  if (pts.length > 1) { s += `<text x="${W - 30}" y="${f(top + ph + 34 + fh / 2 + 4)}" fill="#FF6B8B" font-size="10">FC</text><polyline fill="none" stroke="#FF6B8B" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`;
     pts.forEach(([px, py, r]) => { s += `<circle cx="${f(px)}" cy="${f(py)}" r="${r.t === 'rep' ? 2.6 : 1.8}" fill="${r.t === 'rep' ? '#FF6B8B' : 'var(--card)'}" stroke="#FF6B8B" stroke-width="1.2"/>`; });
-    const hi = pts.reduce((a, b) => b[2].fc > a[2].fc ? b : a); s += `<text x="${f(Math.min(Math.max(hi[0], 14), W - 50))}" y="${f(hi[1] - 5)}" text-anchor="middle" fill="#FF6B8B" font-size="10" font-weight="700">${hi[2].fc}</text>`; }
+    const hi = pts.reduce((a, b) => b[2].fc > a[2].fc ? b : a); s += `<text x="${f(Math.min(Math.max(hi[0], 12), W - 46))}" y="${f(hi[1] - 6)}" text-anchor="middle" fill="#FF6B8B" font-size="10" font-weight="700">${hi[2].fc}</text>`; }
   const leg = [...new Set(R.map(r => r.t === 'ret' ? 'ech' : r.t))].map(t => `<span><i style="background:${RTL[t]}"></i>${RT[t][1]}</span>`).join('') + `<span><i style="background:#FF6B8B;height:3px;vertical-align:3px"></i>FC</span>`;
   return `<h3>Déroulé de la séance</h3><div class="reps-w"><svg class="reps" viewBox="0 0 ${W} ${H}" role="img" aria-label="Allure ajustée à la pente et FC de chaque étape de la séance">${s}</svg></div>`
     + `<p class="reps-l">${leg}</p><p class="an-d reps-i">Un bloc par étape : largeur = durée, hauteur = vitesse ajustée à la pente. Toucher un bloc pour son détail.</p>`;
