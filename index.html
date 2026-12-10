@@ -359,9 +359,25 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
 .olg.olt { background: var(--fg3); color: var(--bg); font: 700 9px/14px system-ui, sans-serif; text-align: center; }
 h2 .olg { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; }
 
-/* volume de qualité (page Course) : total au-dessus des barres, moyenne en pointillés */
-.btot { font-size: 10.5px; font-weight: 700; fill: var(--fg2); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.bmean { stroke: var(--fg2); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .6; }
+/* volume de qualité (page Course, qualite.js) : chiffres clés, répartition, colonnes arrondies sur piste discrète */
+.qhd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.qkpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.qkpi div { background: var(--card2); border-radius: 12px; padding: 10px 12px 9px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.qkpi b { font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.qkpi small { font-size: 12px; font-weight: 600; color: var(--fg2); margin-left: 3px; letter-spacing: 0; }
+.qkpi span { font-size: 11.5px; color: var(--fg2); line-height: 1.25; }
+.qkpi .on b { color: var(--acc2); }
+.qmix { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; background: var(--card2); }
+.qleg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--fg2); }
+.qleg span { display: inline-flex; align-items: center; } .qleg i { width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.qleg small { font-size: 11px; color: var(--fg3); margin-left: 4px; } .qleg em { font-style: normal; font-weight: 700; color: var(--fg); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.qtrack { fill: rgba(255, 255, 255, .035); }
+.qcol { transition: opacity .15s; } svg.dim .qcol:not(.hi) { opacity: .35; }
+.qtot { font-size: 11px; font-weight: 700; fill: var(--fg); text-anchor: middle; font-variant-numeric: tabular-nums; } .qcol.open .qtot { fill: var(--acc2); }
+.qx { font-size: 10px; font-weight: 600; fill: var(--fg3); text-anchor: middle; letter-spacing: .04em; }
+.qmean { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; pointer-events: none; }
+.card > p.qnote { font-size: 11.5px; color: var(--fg3); line-height: 1.4; }
+@media (max-width: 420px) { .qkpi b { font-size: 20px; } .qkpi div { padding: 9px 10px 8px; } }
 
 </style>
 </head>
@@ -679,12 +695,7 @@ function draw(host, spec, o = {}) {
     const bw = Math.max(2, X(spec.bars.xs[0] + 6.3) - X(spec.bars.xs[0] + .7)), gap = bw > 6 ? 2 : 0;
     spec.bars.xs.forEach((x, i) => { let acc = 0; const live = spec.bars.stacks.filter(k => k.vals[i] > 0).map(k => [k, k.vals[i], 0]).concat(spec.bars.stacks.filter(k => k.pv && k.pv[i] > 0).map(k => [k, k.pv[i], 1]));
       live.forEach(([k, val, plan], j) => { const y1 = Y(acc + val), y0 = Y(acc); acc += val; const h = Math.max(1, y0 - y1 - (j < live.length - 1 ? gap : 0)), r = j === live.length - 1 ? Math.min(4, bw / 2, h) : 0, bx = X(x + .7);
-        s += `<path fill="${k.color}"${o.tot && x === CUR ? ' fill-opacity=".5"' : ''}${plan ? ` fill-opacity=".28" stroke="${k.color}" stroke-dasharray="3 2.5"` : ''} d="M${f(bx)} ${f(y1 + h)}V${f(y1 + r)}Q${f(bx)} ${f(y1)} ${f(bx + r)} ${f(y1)}H${f(bx + bw - r)}Q${f(bx + bw)} ${f(y1)} ${f(bx + bw)} ${f(y1 + r)}V${f(y1 + h)}Z"/>`; }); });
-    if (o.mean != null) s += `<line class="bmean" x1="${ml}" x2="${W - mr}" y1="${f(Y(o.mean))}" y2="${f(Y(o.mean))}"/>`;
-    // o.tot : total écrit au-dessus de chaque barre (volume de qualité, 10/12/2026) ; barres étroites : seulement le max et la dernière
-    if (o.tot) { const mx = Math.max(...tots), n = spec.bars.xs.length;
-      spec.bars.xs.forEach((x, i) => { const t = tots[i]; if (!(t > 0) || (bw < 16 && t !== mx && i !== n - 1)) return;
-        s += `<text class="btot" x="${f(X(x + .7) + bw / 2)}" y="${f(Y(t) - 5)}">${esc(o.tot(t))}</text>`; }); }
+        s += `<path fill="${k.color}"${plan ? ` fill-opacity=".28" stroke="${k.color}" stroke-dasharray="3 2.5"` : ''} d="M${f(bx)} ${f(y1 + h)}V${f(y1 + r)}Q${f(bx)} ${f(y1)} ${f(bx + r)} ${f(y1)}H${f(bx + bw - r)}Q${f(bx + bw)} ${f(y1)} ${f(bx + bw)} ${f(y1 + r)}V${f(y1 + h)}Z"/>`; }); });
   }
   [...lines].reverse().forEach(l => {
     if (!l.pts.length) return;
@@ -1593,6 +1604,74 @@ function renderAllures(app) {
   app.querySelectorAll('[data-al]').forEach(b => b.addEventListener('click', () => { ch.show(+b.dataset.al); app.querySelector('#al-chart').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
 }
 
+/* ---------- volume de qualité : section de la page Course (demande de Julien, 10/12/2026) ----------
+   Chiffres clés + répartition par zone + colonnes par semaine (total au-dessus). Données : a.q (min) / a.qk (km) par séance,
+   écrites par build.py depuis qualite.json. Les côtes ne sont plus dessinées (« enlève le trait violet ») : elles restent dans le bilan. */
+const QB = [['Tempo / sweet spot', '#B4501E', "4'50-4'09"], ['Seuil', '#FC7A2E', "4'09-3'44"], ['Vite', '#FFB37A', "< 3'44"]];   // dégradé validé (un ton, clarté croissante)
+const qKm = () => S.view.qualite === 'qk';
+const qF = v => qKm() ? nf(v, 1) : nf(v);
+const qU = () => qKm() ? ' km' : ' min';
+function qWeeks() {
+  const R = span(S.range), km = qKm(), W = Array.from({ length: R.w }, (_, i) => ({ x: R.x0 + 7 * i, b: QB.map(() => 0), acts: [] }));
+  for (const a of D.acts) {
+    if (!a.q) continue; const i = Math.floor((a.x - R.x0) / 7); if (i < 0 || i >= R.w) continue;
+    const v = km ? a.qk : a.q; QB.forEach((_, j) => { W[i].b[j] += v[j] || 0; });
+    if (sum(v.slice(0, QB.length)) >= (km ? .1 : 1)) W[i].acts.push(a);
+  }
+  W.forEach(w => { w.t = sum(w.b); w.open = w.x === CUR; });
+  return W;
+}
+const qMoy = W => { const d = W.filter(w => !w.open); return d.length ? sum(d.map(w => w.t)) / d.length : 0; };
+function qualH() {
+  const W = qWeeks(), R = span(S.range), tot = sum(W.map(w => w.t)), B = QB.map((_, j) => sum(W.map(w => w.b[j]))), u = qU();
+  const kpi = (v, l, cls) => `<div${cls ? ` class="${cls}"` : ''}><b>${qF(v)}<small>${u}</small></b><span>${l}</span></div>`;
+  return `<section class="card qcard"><div class="qhd"><h2>🎯 Volume de qualité</h2>${viewsH(MID.qualite, 'sm')}</div>
+    <div class="qkpi">${kpi(qMoy(W), 'par semaine en moyenne')}${kpi(W[W.length - 1].t, 'cette semaine', 'on')}${kpi(tot, R.on)}</div>
+    <div class="qmix" role="img" aria-label="Répartition par zone">${B.map((v, j) => v > 0 ? `<i style="flex:${v};background:${QB[j][1]}"></i>` : '').join('')}</div>
+    <div class="qleg">${QB.map((q, j) => `<span><i style="background:${q[1]}"></i>${q[0]} <small>${q[2]}</small><em>${nf(tot ? B[j] / tot * 100 : 0)} %</em></span>`).join('')}</div>
+    <div id="c-q" class="chart qchart"></div>
+    <p class="qnote">Temps couru en mouvement plus vite que 4'50/km (moyenne sur 30 s), hors descentes. Ligne pointillée : ta moyenne ; total de la semaine en cours en orange clair.</p></section>`;
+}
+function drawQual(box) {
+  if (!box) return; box.innerHTML = '';
+  const L = qWeeks(), km = qKm(), moy = qMoy(L), W = Math.max(box.clientWidth, 260), H = PCH(200, 240), ml = 2, mr = 2, mt = 20, mb = 22, pw = W - ml - mr, ph = H - mt - mb;
+  const mxT = Math.max(...L.map(w => w.t)), mx = Math.max(1, mxT, moy) * 1.02, sw = pw / L.length, bw = Math.max(3, Math.min(36, sw * .66)), r = Math.min(8, bw / 2);
+  const Y = v => mt + ph - v / mx * ph, X = i => ml + i * sw + (sw - bw) / 2, f = n => n.toFixed(1), lab = sw >= 22, tl = v => km ? nf(v, 1) : nf(v) + "'";
+  const top = (x, y, h) => `M${f(x)} ${f(y + h)}V${f(y + r)}Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)}H${f(x + bw - r)}Q${f(x + bw)} ${f(y)} ${f(x + bw)} ${f(y + r)}V${f(y + h)}Z`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Volume de qualité par semaine"><defs>`;
+  L.forEach((w, i) => { if (w.t > 0) s += `<clipPath id="qc${i}"><path d="${top(X(i), Y(w.t), Y(0) - Y(w.t))}"/></clipPath>`; });
+  s += '</defs>';
+  L.forEach((w, i) => {
+    const x = X(i); s += `<g class="qcol${w.open ? ' open' : ''}"><rect class="qtrack" x="${f(x)}" y="${mt}" width="${f(bw)}" height="${ph}" rx="${f(r)}"/>`;
+    let acc = 0; const n = w.b.filter(v => v > 0).length; let k = 0;
+    w.b.forEach((v, j) => { if (!(v > 0)) return; const y1 = Y(acc + v), y0 = Y(acc); acc += v; k++;
+      s += `<rect x="${f(x)}" y="${f(y1)}" width="${f(bw)}" height="${f(Math.max(.5, y0 - y1 - (k < n ? 2 : 0)))}" fill="${QB[j][1]}" clip-path="url(#qc${i})"/>`; });
+    if (w.t > 0 && (lab || w.t === mxT || w.open)) s += `<text class="qtot" x="${f(x + bw / 2)}" y="${f(Y(w.t) - 6)}">${tl(w.t)}</text>`;
+    const d = toDate(w.x); if (L.length <= 5 ? true : d.getUTCDate() <= 7) s += `<text class="qx" x="${f(x + bw / 2)}" y="${H - 5}">${L.length <= 5 ? fmtD(w.x) : MOISC[d.getUTCMonth()]}</text>`;
+    s += '</g>';
+  });
+  if (moy > 0) s += `<line class="qmean" x1="${ml}" x2="${W - mr}" y1="${f(Y(moy))}" y2="${f(Y(moy))}"/>`;
+  s += `<rect class="ov" x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+  box.insertAdjacentHTML('beforeend', s);
+  const svg = box.querySelector('svg'), ov = svg.querySelector('.ov'), cols = [...svg.querySelectorAll('.qcol')], tip = el('div', 'tip'); tip.hidden = true; box.appendChild(tip);
+  let cur = null, ptype = 'mouse';
+  const show = i => {
+    if (i === cur) return; cur = i; cols.forEach((c, j) => c.classList.toggle('hi', j === i)); svg.classList.toggle('dim', i != null);
+    if (i == null) { tip.hidden = true; return; }
+    const w = L[i], rows = QB.map((q, j) => w.b[j] > 0 ? `<div class="tr"><i style="background:${q[1]}"></i><span>${q[0]}</span><em>${qF(w.b[j])}${qU()}</em></div>` : '').join('');
+    tip.innerHTML = (ptype === 'mouse' ? '' : '<button class="tx" aria-label="Fermer">✕</button>') + `<b>Semaine du ${fmtD(w.x)}${w.open ? ' (en cours)' : ''}</b><div class="tt">${qF(w.t)}${qU()}</div>${rows}`
+      + (w.acts.length ? `<div class="tw">${w.acts.map(a => actH(a)).join('')}</div>` : '<div class="te">Aucune séance de qualité</div>');
+    const tx = tip.querySelector('.tx'); if (tx) tx.addEventListener('click', () => show(null));
+    tip.hidden = false; const cx = X(i) + bw / 2, tw = tip.offsetWidth; let lf = cx + bw / 2 + 8; if (lf + tw > W) lf = cx - bw / 2 - 8 - tw; if (lf < 0) lf = Math.max(0, Math.min(W - tw, cx - tw / 2));
+    tip.style.left = lf + 'px'; tip.style.top = '0px';
+  };
+  const idx = e => { const b = svg.getBoundingClientRect(), i = Math.floor((e.clientX - b.left - ml) / sw); return i >= 0 && i < L.length ? i : null; };
+  ov.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptype = 'mouse'; show(idx(e)); } });
+  ov.addEventListener('pointerdown', e => { ptype = e.pointerType; const i = idx(e); cur = null; show(i); });
+  ov.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(null); });
+  HIDERS.add({ host: box, hide: () => show(null) });
+}
+
 /* ---------- état ---------- */
 const VUES = [['indicateur', 'Indicateurs', '🎯'], ['records', 'Records', '🏆'], ['trails', 'Trails', '⛰️'], ['agenda', 'À venir', '🎽']];
 const S = { ver: 'indicateur', range: '3m', races: true, compare: false, sim: false, m: 'run', rec: '21', tv: 'km', view: {}, mode: {} };
@@ -1647,12 +1726,7 @@ const enteteH = () => `
 /* ---------- vue Indicateur : un indicateur à la fois ---------- */
 // menu des indicateurs : entraînement sur la 1re ligne, forme et repères sur la 2e (grille 5 × 2 d'icônes sur téléphone)
 const CHIPS = ['run', 'velo', 'renfo', 'charge', 'allures', 'sommeil', 'vfc', 'chaussures'];   // pages Heures et VO2max retirées le 19/11/2026 (VO2max : bloc en tête de la page Allures)
-// volume de qualité : section de la page Course (demande de Julien, 10/12/2026), plus de page dédiée
-const qualSp = () => specOf(MID.qualite, span(S.range), { mode: 'barres' });
-const qualKm = () => S.view.qualite === 'qk', qualF = v => qualKm() ? nf(v, 1) : nf(v) + "'";
-const qualMoy = sp => { const b = sp.bars, T = b.xs.map((x, i) => [x, sum(b.stacks.map(k => k.vals[i]))]).filter(([x]) => x < CUR); return T.length ? sum(T.map(t => t[1])) / T.length : null; };
-const qualH = () => { const q = MID.qualite, h = q.head(span(S.range), stOf('qualite')), sp = qualSp(), mo = qualMoy(sp);
-  return `<section class="card"><h2>🎯 Volume de qualité</h2><p class="muted">Temps couru en tempo / sweet spot, seuil, vite et côtes, semaine par semaine · <b>${h.val}${h.unit ? ' ' + h.unit : ''}</b> ${esc(h.sub || '')}</p>${viewsH(q)}<div id="c-q" class="chart"></div>${legend(sp).replace(/<\/div>$/, mo != null ? `<span><i class="dash" style="--c:var(--fg2)"></i>Moyenne ${qualKm() ? nf(mo, 1) + ' km' : nf(mo) + ' min'} / semaine</span></div>` : '</div>')}</section>`; };
+// volume de qualité : section de la page Course (demande de Julien, 10/12/2026), plus de page dédiée → qualite.js
 const XTRA = { allures: ['🎚️', 'Allures'], chaussures: ['👟', 'Chaussures'] };
 const chipsH = () => `<nav class="chips scroll wrapd ind" style="--cols:${Math.ceil(CHIPS.length / 2)};--n:${CHIPS.length}" aria-label="Indicateurs">${CHIPS.map(id => { const [e, l] = XTRA[id] || [MID[id].ico, MID[id].short];
   return `<button class="chip${id === S.m ? ' on' : ''}" data-m="${id}">${ico(e)}<span>${l}</span></button>`; }).join('')}</nav>`;
@@ -1673,7 +1747,7 @@ function renderIndicateur(app) {
   app.style.setProperty('--mc', m.col);
   const room = app.querySelector('.ctot').offsetHeight + 10;   // marge pour le rayon des points ; la courbe grandit d'autant : le total ne masque plus les données
   draw(app.querySelector('#a-chart'), sp, { h: PCH(240, 330) + room, room }); sparks(app, span(S.range)); if (m.id === 'charge') { drawKc(app.querySelector('#c-kc')); drawFos(app.querySelector('#c-fos')); drawNL(app.querySelector('#c-nl')); }
-  if (m.id === 'run') { const sp = qualSp(); draw(app.querySelector('#c-q'), sp, { h: PCH(200, 250), room: 18, tot: qualF, mean: qualMoy(sp) }); }
+  if (m.id === 'run') drawQual(app.querySelector('#c-q'));
   app.querySelectorAll('.bl').forEach(p => { const t = e => { if (e.target.closest('a')) return; p.dataset.an ? showAnalyse(p.dataset.an) : p.dataset.wk ? showSemaine() : p.dataset.nuit ? showNuit(p.dataset.nuit) : p.classList.toggle('open'); }; p.addEventListener('click', t); p.addEventListener('keydown', e => { if (e.key === 'Enter') t(e); }); });
 }
 
