@@ -1458,7 +1458,7 @@ const shTy = s => isTrail(s) ? '<span class="sty trail">Trail</span>' : '<span c
 function shoeH(s, mx) {
   return `<div class="shoe"><div class="shh"><p class="rn snl" title="${esc(s.n)}">${shLogo(s)}<span class="snm">${esc(s.n)}</span>${shTy(s)}${s.pri ? '<span class="sbad">par défaut</span>' : ''}</p><b>${nf(s.km)} km</b></div>
     <div class="sbar" role="img" aria-label="${nf(s.km)} km"><i style="width:${(s.km / mx * 100).toFixed(1)}%"></i></div>
-    <p class="rk">${avant21(s) ? 'En service avant 2021' : `Depuis le ${fmtD(s.x0, true)} (${duree(s.x0, TODAY)})`} · <b>${s.nb}</b> sortie${s.nb > 1 ? 's' : ''}${s.old ? ' depuis 2021' : ''}</p>
+    <p class="rk">${!s.nb ? 'Paire neuve' : avant21(s) ? 'En service avant 2021' : `Depuis le ${fmtD(s.x0, true)} (${duree(s.x0, TODAY)})`} · <b>${s.nb}</b> sortie${s.nb > 1 ? 's' : ''}${s.old ? ' depuis 2021' : ''}</p>
     <p class="rk">${shKm(s)}</p>
     ${s.ds ? `<p class="rk tsub">${esc(s.ds).replace(/(\d+(?:[.,]\d+)?) ?g(?![a-z])/i, '⚖️ <b>$1 g</b>')}</p>` : ''}</div>`;
 }
