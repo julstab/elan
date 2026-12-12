@@ -379,6 +379,10 @@ h2 .olg { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; }
 .card > p.qnote { font-size: 11.5px; color: var(--fg3); line-height: 1.4; }
 @media (max-width: 420px) { .qkpi b { font-size: 20px; } .qkpi div { padding: 9px 10px 8px; } }
 
+.astat { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 4px; color: var(--fg2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.astat b { color: var(--fg); font-size: 19px; font-weight: 800; margin-right: 2px; }
+.anext .astat b { font-size: 24px; }
+
 </style>
 </head>
 <body>
@@ -1368,7 +1372,9 @@ const aRep = r => {   // projection du modèle Records pour un semi ou un 10 km 
 };
 const aH = r => r.h ? 'départ ' + r.h.replace(/^0/, '').replace(':', 'h') : '';   // heure de départ (tableau Google)
 const aDate = r => `${JOURS[toDate(r.x).getUTCDay()]} ${fmtD(r.x, true)}${r.h ? ' · ' + aH(r) : ''}${r.est ? ' (date estimée)' : ''}`;
-const aChips = r => [`<span class="rchip ast" style="--c:${r.st.c}">${r.st.e} ${r.st.l}</span>`, `<span class="rchip">${r.ty.e} ${r.ty.l}</span>`, `<span class="rchip"><b>${nf(r.km, r.km % 1 ? 1 : 0)} km</b>${r.dp ? ' · ' + nf(r.dp) + ' m D+' : ''}</span>`, r.dp && r.km ? `<span class="rchip" title="Dénivelé positif par km : plus il est haut, plus la course est raide">⛰️ <b>${nf(Math.round(r.dp / r.km))}</b> m D+/km</span>` : '', aRep(r) ? `<span class="rchip">${aRep(r)}</span>` : ''].filter(Boolean).join('');
+const aChips = r => [`<span class="rchip ast" style="--c:${r.st.c}">${r.st.e} ${r.st.l}</span>`, `<span class="rchip">${r.ty.e} ${r.ty.l}</span>`, aRep(r) ? `<span class="rchip">${aRep(r)}</span>` : ''].filter(Boolean).join('');
+// distance, D+ et D+ par km en gros chiffres : ce qu'on compare d'une course à l'autre
+const aStats = r => `<div class="astat"><span><b>${nf(r.km, r.km % 1 ? 1 : 0)}</b> km</span>${r.dp ? `<span><b>${nf(r.dp)}</b> m D+</span>${r.km ? `<span title="Dénivelé positif par km : plus il est haut, plus la course est raide"><b>${nf(Math.round(r.dp / r.km))}</b> m D+/km</span>` : ''}` : ''}</div>`;
 const aName = r => r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.nom)} ↗</a>` : esc(r.nom);
 
 // téléphone : frise verticale (le temps descend), mois à gauche à leur vraie place ; chaque course sur sa propre ligne à droite
@@ -1429,10 +1435,10 @@ function renderAgenda(app) {
   const rowH = r => { const pv = AG[r.i - 1];
     return (pv ? `<p class="agap">↕ ${semaines(r.x - pv.x)} plus tard</p>` : '')
       + `<div class="arow${r.statut === 'inscrit' ? ' ins' : ''}" id="ag-${r.i}"><div class="adate" style="--c:${r.ty.c}"><b>${toDate(r.x).getUTCDate()}</b><span>${JOURS[toDate(r.x).getUTCDay()]}</span></div>`
-      + `<div class="abody"><p class="rn">${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p><div class="rchips">${aChips(r)}</div>${r.note ? `<p class="rk anote">${esc(r.note)}</p>` : ''}</div>`
+      + `<div class="abody"><p class="rn">${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p>${aStats(r)}<div class="rchips">${aChips(r)}</div>${r.note ? `<p class="rk anote">${esc(r.note)}</p>` : ''}</div>`
       + `<div class="aj">J-${r.x - TODAY}</div></div>`; };
   app.innerHTML = enteteH() + `
-  <section class="card anext" style="--c:${nx.ty.c}"><p class="lbl">🎽 Prochain dossard</p><h2>${aName(nx)}</h2><p class="acd"><b>${jours(nx.x - TODAY)}</b> · ${aDate(nx)}</p><div class="rchips">${aChips(nx)}</div></section>
+  <section class="card anext" style="--c:${nx.ty.c}"><p class="lbl">🎽 Prochain dossard</p><h2>${aName(nx)}</h2><p class="acd"><b>${jours(nx.x - TODAY)}</b> · ${aDate(nx)}</p>${aStats(nx)}<div class="rchips">${aChips(nx)}</div></section>
   <section class="card"><h2>🗓️ Les mois à venir</h2><div id="ag-chart"></div>
     <div class="legend">${Object.values(ATYPE).map(t => `<span><i class="pt" style="--c:${t.c}"></i>${t.l}</span>`).join('')}<span>plein = inscrit</span><span>taille = km-effort</span></div></section>
   <section class="card"><h2>📋 Dossards</h2><div class="legend"><span><i class="ains"></i>Inscrit</span><span><i class="aoth"></i>Pas encore inscrit</span></div>${Object.keys(months).map(k => { const [yy, mm] = k.split('-').map(Number); return `<div class="tyh"><h3>${MOISC[mm - 1]} ${yy}</h3><span>${months[k].length} course${months[k].length > 1 ? 's' : ''}</span></div>${months[k].map(rowH).join('')}`; }).join('')}</section>
