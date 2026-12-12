@@ -1368,7 +1368,7 @@ const aRep = r => {   // projection du modèle Records pour un semi ou un 10 km 
 };
 const aH = r => r.h ? 'départ ' + r.h.replace(/^0/, '').replace(':', 'h') : '';   // heure de départ (tableau Google)
 const aDate = r => `${JOURS[toDate(r.x).getUTCDay()]} ${fmtD(r.x, true)}${r.h ? ' · ' + aH(r) : ''}${r.est ? ' (date estimée)' : ''}`;
-const aChips = r => [`<span class="rchip ast" style="--c:${r.st.c}">${r.st.e} ${r.st.l}</span>`, `<span class="rchip">${r.ty.e} ${r.ty.l}</span>`, `<span class="rchip"><b>${nf(r.km, r.km % 1 ? 1 : 0)} km</b>${r.dp ? ' · ' + nf(r.dp) + ' m D+' : ''}</span>`, aRep(r) ? `<span class="rchip">${aRep(r)}</span>` : ''].filter(Boolean).join('');
+const aChips = r => [`<span class="rchip ast" style="--c:${r.st.c}">${r.st.e} ${r.st.l}</span>`, `<span class="rchip">${r.ty.e} ${r.ty.l}</span>`, `<span class="rchip"><b>${nf(r.km, r.km % 1 ? 1 : 0)} km</b>${r.dp ? ' · ' + nf(r.dp) + ' m D+' : ''}</span>`, r.dp && r.km ? `<span class="rchip" title="Dénivelé positif par km : plus il est haut, plus la course est raide">⛰️ <b>${nf(Math.round(r.dp / r.km))}</b> m D+/km</span>` : '', aRep(r) ? `<span class="rchip">${aRep(r)}</span>` : ''].filter(Boolean).join('');
 const aName = r => r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.nom)} ↗</a>` : esc(r.nom);
 
 // téléphone : frise verticale (le temps descend), mois à gauche à leur vraie place ; chaque course sur sa propre ligne à droite
