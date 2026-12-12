@@ -386,7 +386,7 @@ h2 .olg { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; }
 /* captures des sites officiels (vue À venir, PC seulement) */
 .ashot, .anshot { display: none; }
 @media (min-width: 760px) {
-  .arow:has(.ashot) { grid-template-columns: 44px minmax(0, 1fr) 176px minmax(0, 1fr); }
+  .arow:has(.ashot) { grid-template-columns: 44px minmax(0, 1fr) 176px minmax(0, .4fr); }
   .arow:has(.ashot) .ashot { grid-column: 3; grid-row: 1; }
   .arow:has(.ashot) .aj { grid-column: 4; grid-row: 1; justify-self: end; }
   .ashot { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.35); align-self: center; }
