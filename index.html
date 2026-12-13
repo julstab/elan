@@ -286,6 +286,14 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
   .arow .rchips:not(:has(> :not(.achst):not(.achty))) { display: none; }
   .arow .aj { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   .arow .ajst { display: inline-flex; font-size: 11px; padding: 2px 6px; white-space: nowrap; font-weight: 600; }
+  /* nom + lieu à côté de la date, J- et badge à droite ; chiffres, puces et légende sur toute la largeur */
+  .arow { row-gap: 2px; }
+  .arow .abody { display: contents; }
+  .arow .adate { grid-column: 1; grid-row: 1 / span 2; }
+  .arow .abody > .rn { grid-column: 2; grid-row: 1; } .arow .abody > .rk { grid-column: 2; grid-row: 2; }
+  .arow .aj { grid-column: 3; grid-row: 1 / span 2; }
+  .arow .astat, .arow .rchips { grid-column: 1 / -1; } .arow .astat { margin-top: 8px; }
+  .arow > .anote { margin-top: 4px; }
 }
 .arow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; align-items: start; scroll-margin-top: 90px; }
 .adate { display: flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 5px 0; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
