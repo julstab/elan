@@ -287,9 +287,9 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
   .arow .aj { display: flex; align-items: center; gap: 8px; }
   .arow .ajst { display: inline-flex; font-size: 11px; padding: 2px 6px; white-space: nowrap; font-weight: 600; }
   /* nom + lieu à côté de la date, J- et badge à droite ; chiffres, puces et légende sur toute la largeur */
-  .arow { row-gap: 2px; }
+  .arow.arow { row-gap: 2px; }
   .arow .abody { display: contents; }
-  .arow { grid-template-columns: 44px minmax(0, 1fr); }   /* J- et badge sur une ligne au-dessus du titre : toute la largeur pour le nom */
+  .arow.arow { grid-template-columns: 44px minmax(0, 1fr); }   /* J- et badge sur une ligne au-dessus du titre : toute la largeur pour le nom */
   .arow .adate { grid-column: 1; grid-row: 1 / span 3; }
   .arow .aj { grid-column: 2; grid-row: 1; padding-top: 0; }
   .arow .abody > .rn { grid-column: 2; grid-row: 2; } .arow .abody > .rk { grid-column: 2; grid-row: 3; }
