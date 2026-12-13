@@ -279,9 +279,9 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
 .acd { font-size: 14px; color: var(--fg2); } .acd b { color: var(--c); font-size: 18px; }
 .rchip.ast { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); color: var(--fg); }
 .astar { color: #FFC24D; font-size: 1.05em; cursor: help; }   /* course prioritaire (r.prio) */
-.astat .aty, .ajst, .aj .autmb { display: none; }
+.rn .aty, .ajst, .aj .autmb { display: none; }
 @media (max-width: 759px) {   /* téléphone : type devant la distance, badge d'inscription sous le J- */
-  .arow .astat .aty { display: inline; font-size: 14px; }
+  .arow .rn .aty { display: inline; margin-right: 5px; }   /* icône trail/route devant le titre */
   .arow .achst, .arow .achty { display: none; }
   .arow .rchips:not(:has(> :not(.achst):not(.achty))) { display: none; }
   .arow .aj { display: flex; align-items: center; gap: 8px; }
@@ -295,7 +295,7 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
   .arow .abody > .rn { grid-column: 2; grid-row: 2; } .arow .abody > .rk { grid-column: 2; grid-row: 3; }
   .arow .astat, .arow .rchips { grid-column: 2; } .arow .astat { margin-top: 4px; }   /* données alignées sous le lieu et l'heure */
   .arow.arow > .anote { margin-top: 6px; }
-  .arow .astat { gap: 4px 2px; } .arow .astat > span { white-space: nowrap; } .arow .astat .aty { font-size: 13px; }
+  .arow .astat { gap: 4px 2px; } .arow .astat > span { white-space: nowrap; }
   .arow .astat .autmb { display: none; } .arow .aj .autmb { display: inline-flex; margin-left: auto; padding: 2px 4px; gap: 3px; } .arow .autmb img { height: 10px; }   /* badge UTMB en haut à droite du bandeau */
 }
 .arow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; align-items: start; scroll-margin-top: 90px; }
@@ -1429,7 +1429,7 @@ const aChips = r => [aSt(r, 'achst'), `<span class="rchip achty">${r.ty.e} ${r.t
 // distance, D+ et D+ par km en gros chiffres : ce qu'on compare d'une course à l'autre
 // course qui compte pour l'index UTMB (r.ui = catégorie 20k / 50k / 100k, relevée sur utmb.world) : logos officiels
 const aUtmb = r => { const L = D.logos || {}, c = L['utmb' + r.ui]; return r.ui && L.utmbindex && c ? `<span class="autmb" title="Course UTMB Index · catégorie ${r.ui.toUpperCase()} : le résultat compte pour l'index UTMB"><img src="${L.utmbindex}" alt="UTMB Index"><img src="${c}" alt="${r.ui.toUpperCase()}"></span>` : ''; };
-const aStats = r => `<div class="astat"><span class="aty" title="${r.ty.l}">${r.ty.e}</span><span><b>${nf(r.km, r.km % 1 ? 1 : 0)}</b> km</span>${r.dp ? `<span><b>${nf(r.dp)}</b> m D+</span>${r.km ? `<span class="adpk" title="Dénivelé positif par km : plus il est haut, plus la course est raide"><b>${nf(Math.round(r.dp / r.km))}</b> <i class="ul">m D+/km</i><i class="us">m/km</i></span>` : ''}` : ''}${aUtmb(r)}</div>`;
+const aStats = r => `<div class="astat"><span><b>${nf(r.km, r.km % 1 ? 1 : 0)}</b> km</span>${r.dp ? `<span><b>${nf(r.dp)}</b> m D+</span>${r.km ? `<span class="adpk" title="Dénivelé positif par km : plus il est haut, plus la course est raide"><b>${nf(Math.round(r.dp / r.km))}</b> <i class="ul">m D+/km</i><i class="us">m/km</i></span>` : ''}` : ''}${aUtmb(r)}</div>`;
 // capture de l'accueil du site officiel (D.sites, PC seulement) : vignette cliquable dans le bandeau, fond fondu dans la carte du prochain dossard
 const aShot = r => (D.sites || {})[r.shot] && r.url ? D.sites[r.shot] : '';
 const aShotH = r => aShot(r) ? `<a class="ashot" href="${r.url}" target="_blank" rel="noopener" title="Site officiel : ${esc(r.nom)}"><img src="${aShot(r)}" alt="Accueil du site officiel de ${esc(r.nom)}" loading="lazy"><span>Site officiel ↗</span></a>` : '';
@@ -1493,7 +1493,7 @@ function renderAgenda(app) {
   const rowH = r => { const pv = AG[r.i - 1];
     return (pv ? `<p class="agap">↕ ${semaines(r.x - pv.x)} plus tard</p>` : '')
       + `<div class="arow${r.statut === 'inscrit' ? ' ins' : ''}" id="ag-${r.i}"><div class="adate" style="--c:${r.ty.c}"><b>${toDate(r.x).getUTCDate()}</b><span>${JOURS[toDate(r.x).getUTCDay()]}</span></div>`
-      + `<div class="abody"><p class="rn">${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p>${aStats(r)}<div class="rchips">${aChips(r)}</div></div>`
+      + `<div class="abody"><p class="rn"><span class="aty" title="${r.ty.l}">${r.ty.e}</span>${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p>${aStats(r)}<div class="rchips">${aChips(r)}</div></div>`
       + `<div class="aj">J-${r.x - TODAY}${aSt(r, 'ajst')}${aUtmb(r)}</div>${aShotH(r)}${r.note ? `<p class="rk anote">${esc(r.note)}</p>` : ''}</div>`; };
   app.innerHTML = enteteH() + `
   <section class="card anext${aShot(nx) ? ' hasshot' : ''}" style="--c:${nx.ty.c}">${aShot(nx) ? `<a class="anshot" href="${nx.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="background-image:url(${aShot(nx)})"></a>` : ''}<p class="lbl">🎽 Prochain dossard</p><h2>${aName(nx)}</h2><p class="acd"><b>${jours(nx.x - TODAY)}</b> · ${aDate(nx)}</p>${aStats(nx)}<div class="rchips">${aChips(nx)}</div></section>
