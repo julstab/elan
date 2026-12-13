@@ -281,7 +281,7 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
 .arow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; align-items: start; scroll-margin-top: 90px; }
 .adate { display: flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 5px 0; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
 .adate b { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; } .adate span { font-size: 11px; color: var(--fg2); }
-.abody { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .abody .rn a { color: var(--fg); text-decoration: none; } .anote { font-style: italic; }
+.abody { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .abody .rn a { color: var(--fg); text-decoration: none; } .arow > .anote { grid-column: 1 / -1; margin-top: -6px; }   /* légende : toute la largeur du bandeau sur mobile */
 .aj { font-weight: 800; font-size: 14px; color: var(--fg2); font-variant-numeric: tabular-nums; padding-top: 2px; }
 /* inscrit : carte teintée en vert ; pas encore inscrit : contour en pointillés, texte un peu atténué */
 .arow { border-radius: 12px; padding: 10px; border: 1px dashed var(--line); }
@@ -399,8 +399,9 @@ h2 .olg { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; }
 .ashot, .anshot { display: none; }
 @media (min-width: 760px) {
   .arow:has(.ashot) { grid-template-columns: 44px minmax(0, 1fr) 176px minmax(0, .4fr); }
-  .arow:has(.ashot) .ashot { grid-column: 3; grid-row: 1; }
-  .arow:has(.ashot) .aj { grid-column: 4; grid-row: 1; justify-self: end; }
+  .arow:has(.ashot) .ashot { grid-column: 3; grid-row: 1 / span 2; }
+  .arow:has(.ashot) .aj { grid-column: 4; grid-row: 1 / span 2; justify-self: end; }
+  .arow > .anote { grid-column: 2; margin-top: -9px; }
   .ashot { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.35); align-self: center; }
   .ashot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .35s ease, filter .35s ease; filter: saturate(.9); }
   .ashot span { position: absolute; inset: auto 0 0 0; padding: 14px 8px 5px; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: .9; }
@@ -1471,8 +1472,8 @@ function renderAgenda(app) {
   const rowH = r => { const pv = AG[r.i - 1];
     return (pv ? `<p class="agap">↕ ${semaines(r.x - pv.x)} plus tard</p>` : '')
       + `<div class="arow${r.statut === 'inscrit' ? ' ins' : ''}" id="ag-${r.i}"><div class="adate" style="--c:${r.ty.c}"><b>${toDate(r.x).getUTCDate()}</b><span>${JOURS[toDate(r.x).getUTCDay()]}</span></div>`
-      + `<div class="abody"><p class="rn">${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p>${aStats(r)}<div class="rchips">${aChips(r)}</div>${r.note ? `<p class="rk anote">${esc(r.note)}</p>` : ''}</div>`
-      + `<div class="aj">J-${r.x - TODAY}</div>${aShotH(r)}</div>`; };
+      + `<div class="abody"><p class="rn">${aName(r)}</p><p class="rk">${esc([r.lieu, aH(r)].filter(Boolean).join(' · '))}${r.est ? ' · date estimée' : ''}</p>${aStats(r)}<div class="rchips">${aChips(r)}</div></div>`
+      + `<div class="aj">J-${r.x - TODAY}</div>${aShotH(r)}${r.note ? `<p class="rk anote">${esc(r.note)}</p>` : ''}</div>`; };
   app.innerHTML = enteteH() + `
   <section class="card anext${aShot(nx) ? ' hasshot' : ''}" style="--c:${nx.ty.c}">${aShot(nx) ? `<a class="anshot" href="${nx.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="background-image:url(${aShot(nx)})"></a>` : ''}<p class="lbl">🎽 Prochain dossard</p><h2>${aName(nx)}</h2><p class="acd"><b>${jours(nx.x - TODAY)}</b> · ${aDate(nx)}</p>${aStats(nx)}<div class="rchips">${aChips(nx)}</div></section>
   <section class="card"><h2>🗓️ Les mois à venir</h2><div id="ag-chart"></div>
