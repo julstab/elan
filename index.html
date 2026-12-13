@@ -382,11 +382,14 @@ h2 .olg { width: 18px; height: 18px; vertical-align: -3px; border-radius: 4px; }
 .astat { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 4px; color: var(--fg2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .astat b { color: var(--fg); font-size: 19px; font-weight: 800; margin-right: 2px; }
 .astat { align-items: baseline; }
+.astat i { font-style: normal; } .astat .us { display: none; }
 @media (max-width: 759px) {   /* téléphone : km, D+ et (D+/km) sur une seule ligne */
-  .astat { gap: 4px 10px; }
-  .astat .adpk { margin-left: -4px; white-space: nowrap; }
-  .astat .adpk b { font-size: 14px; font-weight: 700; }
+  .astat { gap: 4px 7px; font-size: 11.5px; }
+  .astat b { font-size: 16px; }
+  .astat .adpk { white-space: nowrap; }
+  .astat .adpk b { font-size: 12px; font-weight: 700; margin-right: 0; }
   .astat .adpk::before { content: '('; } .astat .adpk::after { content: ')'; }
+  .astat .ul { display: none; } .astat .us { display: inline; }
 }
 .autmb { display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 3px 7px; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .autmb img { height: 15px; width: auto; display: block; }
@@ -1404,7 +1407,7 @@ const aChips = r => [`<span class="rchip ast" style="--c:${r.st.c}">${r.st.e} ${
 // distance, D+ et D+ par km en gros chiffres : ce qu'on compare d'une course à l'autre
 // course qui compte pour l'index UTMB (r.ui = catégorie 20k / 50k / 100k, relevée sur utmb.world) : logos officiels
 const aUtmb = r => { const L = D.logos || {}, c = L['utmb' + r.ui]; return r.ui && L.utmbindex && c ? `<span class="autmb" title="Course UTMB Index · catégorie ${r.ui.toUpperCase()} : le résultat compte pour l'index UTMB"><img src="${L.utmbindex}" alt="UTMB Index"><img src="${c}" alt="${r.ui.toUpperCase()}"></span>` : ''; };
-const aStats = r => `<div class="astat"><span><b>${nf(r.km, r.km % 1 ? 1 : 0)}</b> km</span>${r.dp ? `<span><b>${nf(r.dp)}</b> m D+</span>${r.km ? `<span class="adpk" title="Dénivelé positif par km : plus il est haut, plus la course est raide"><b>${nf(Math.round(r.dp / r.km))}</b> m D+/km</span>` : ''}` : ''}${aUtmb(r)}</div>`;
+const aStats = r => `<div class="astat"><span><b>${nf(r.km, r.km % 1 ? 1 : 0)}</b> km</span>${r.dp ? `<span><b>${nf(r.dp)}</b> m D+</span>${r.km ? `<span class="adpk" title="Dénivelé positif par km : plus il est haut, plus la course est raide"><b>${nf(Math.round(r.dp / r.km))}</b> <i class="ul">m D+/km</i><i class="us">m/km</i></span>` : ''}` : ''}${aUtmb(r)}</div>`;
 // capture de l'accueil du site officiel (D.sites, PC seulement) : vignette cliquable dans le bandeau, fond fondu dans la carte du prochain dossard
 const aShot = r => (D.sites || {})[r.shot] && r.url ? D.sites[r.shot] : '';
 const aShotH = r => aShot(r) ? `<a class="ashot" href="${r.url}" target="_blank" rel="noopener" title="Site officiel : ${esc(r.nom)}"><img src="${aShot(r)}" alt="Accueil du site officiel de ${esc(r.nom)}" loading="lazy"><span>Site officiel ↗</span></a>` : '';
