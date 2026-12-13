@@ -295,7 +295,8 @@ a.rchip { color: var(--fg2); text-decoration: none; } a.rchip:hover { color: var
   .arow .abody > .rn { grid-column: 2; grid-row: 2; } .arow .abody > .rk { grid-column: 2; grid-row: 3; }
   .arow .astat, .arow .rchips { grid-column: 1 / -1; } .arow .astat { margin-top: 8px; }
   .arow > .anote { margin-top: 4px; }
-  .arow .astat { flex-wrap: nowrap; } .arow .autmb { margin-left: auto; padding: 2px 5px; gap: 4px; } .arow .autmb img { height: 12px; }   /* badge UTMB sur la ligne des km */
+  .arow .astat { gap: 4px 2px; } .arow .astat > span { white-space: nowrap; } .arow .astat .aty { font-size: 13px; }
+  .arow .autmb { margin-left: auto; padding: 2px 4px; gap: 3px; } .arow .autmb img { height: 10px; }   /* badge UTMB sur la ligne des km */
 }
 .arow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; align-items: start; scroll-margin-top: 90px; }
 .adate { display: flex; flex-direction: column; align-items: center; border-radius: 10px; padding: 5px 0; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
