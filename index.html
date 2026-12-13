@@ -1394,7 +1394,7 @@ const ASTAT = {
   envisagee: { l: 'Envisagée', e: '🤔', c: '#9CA3AF' }, option: { l: 'Option', e: '🔀', c: '#9CA3AF' }, tirage: { l: 'Tirage au sort', e: '🎲', c: '#FFC24D' },
   nolio: { l: 'Sur Nolio', e: '🗓️', c: '#3FA7F5' } };
 const MCOURT = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'];
-const ATYPE = { route: { l: 'Route', e: '👟', c: '#3FA7F5' }, trail: { l: 'Trail', e: '⛰️', c: '#FC5200' } };
+const ATYPE = { route: { l: 'Route', e: '🏁', c: '#3FA7F5' }, trail: { l: 'Trail', e: '⛰️', c: '#FC5200' } };
 const AG = (D.agenda || []).map(r => Object.assign({}, r, { x: dn(r.d), st: ASTAT[r.statut] || ASTAT.nolio, ty: ATYPE[r.type] || ATYPE.trail, ke: r.km + (r.dp || 0) / 100 }))
   .filter(r => r.x >= TODAY).sort((a, b) => a.x - b.x);
 const jours = n => n === 0 ? "aujourd'hui" : n === 1 ? 'demain' : `dans ${n} jours`;
