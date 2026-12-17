@@ -42,6 +42,7 @@ button .e, .chip .e, .tog .e { transform: translateY(-.18em); }   /* boutons : l
 /* en-tête : logo, titre */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 12px; }
+button.brand { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }   /* logo = retour à l'accueil (vue Indicateurs) */
 .logo { flex: none; filter: drop-shadow(0 0 10px rgba(252, 82, 0, .5)); }
 h1 { font-family: var(--disp); font-size: 27px; font-weight: 800; letter-spacing: .22em; line-height: 1;
   background: linear-gradient(90deg, #fff 25%, var(--acc2) 70%, var(--acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1784,7 +1785,7 @@ const copier = b => {
   navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t).then(ok, repli) : repli();
 };
 const enteteH = () => `
-  <header class="top"><div class="brand">${LOGO}<div><h1>ÉLAN</h1><p class="tag">Tableau de forme</p></div></div><div class="hmeta"><div class="hsub">${liensH()}<p class="muted maj">Données au ${fmtD(TODAY, true)}</p></div>${ppsH()}</div></header>
+  <header class="top"><button class="brand" data-ver="indicateur" title="Accueil" aria-label="ÉLAN, retour à l'accueil">${LOGO}<div><h1>ÉLAN</h1><p class="tag">Tableau de forme</p></div></button><div class="hmeta"><div class="hsub">${liensH()}<p class="muted maj">Données au ${fmtD(TODAY, true)}</p></div>${ppsH()}</div></header>
   <nav class="dock" aria-label="Vue">${VUES.map(([id, l, e]) => `<button data-ver="${id}" class="${S.ver === id ? 'on' : ''}" aria-pressed="${S.ver === id}">${ico(e)}${l}</button>`).join('')}</nav>`;
 
 /* ---------- vue Indicateur : un indicateur à la fois ---------- */
